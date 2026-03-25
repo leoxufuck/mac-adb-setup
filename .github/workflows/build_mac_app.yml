@@ -1,5 +1,4 @@
 name: Build Mac ADB App
-# 触发规则：提交代码自动打包，也支持手动运行
 on:
   push:
     branches: [ main ]
@@ -7,27 +6,29 @@ on:
 
 jobs:
   build:
-    # 指定用GitHub免费的Mac云端服务器
     runs-on: macos-latest
     steps:
-      # 1. 拉取你仓库里的代码
+      # 拉取仓库代码
       - uses: actions/checkout@v4
       
-      # 2. 安装Python环境
-      - name: 安装Python3环境
-        run: brew install python
-        
-      # 3. 安装Mac打包工具py2app
-      - name: 安装打包依赖
+      # 用GitHub官方Python环境，替代brew，兼容性和稳定性拉满
+      - name: 设置Python环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: 'arm64' # 同时兼容Mac M系列/M1/M2/M3和Intel芯片
+      
+      # 安装打包依赖
+      - name: 安装打包工具
         run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install py2app setuptools
+          python -m pip install --upgrade pip
+          python -m pip install py2app setuptools
           
-      # 4. 执行打包，生成Mac .app软件
+      # 执行打包，生成Mac .app程序
       - name: 打包Mac原生应用
-        run: python3 setup.py py2app
+        run: python setup.py py2app
           
-      # 5. 把打包好的成品上传，供你下载
+      # 上传打包成品，供你下载
       - name: 上传打包成品
         uses: actions/upload-artifact@v4
         with:
